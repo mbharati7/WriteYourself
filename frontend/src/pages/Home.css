@@ -1,0 +1,813 @@
+
+/* =========================================
+   WRITEYOURSELF — HOME PAGE
+========================================= */
+
+.home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.feed-section {
+  min-width: 0;
+}
+
+.feed-header {
+  margin-bottom: 24px;
+}
+
+.feed-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--text-primary);
+}
+
+.feed-header p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   SHARED GLASS PANELS
+========================================= */
+
+.journal-composer,
+.journal-card,
+.discover-card,
+.empty-feed {
+  background: var(--gradient-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px);
+}
+
+.journal-composer h2,
+.discover-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.journal-composer h2 svg,
+.discover-card h3 svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   JOURNAL COMPOSER
+========================================= */
+
+.journal-composer {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(139, 92, 246, 0.24);
+}
+
+.journal-composer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(139, 92, 246, 0.8),
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+.journal-composer h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.journal-composer p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 8px 0 20px;
+}
+
+.journal-composer input,
+.journal-composer textarea,
+.journal-composer select {
+  background: var(--bg-input);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  padding: 13px 15px;
+  outline: none;
+
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.journal-composer input,
+.journal-composer textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.journal-composer input {
+  font-weight: 500;
+}
+
+.journal-composer textarea {
+  min-height: 170px;
+  resize: vertical;
+
+  font-family: var(--font-writing);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.journal-composer input::placeholder,
+.journal-composer textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.journal-composer input:focus,
+.journal-composer textarea:focus,
+.journal-composer select:focus {
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 3px rgba(139, 92, 246, 0.10);
+}
+
+.journal-composer select option {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+
+/* =========================================
+   CATEGORY AND VISIBILITY OPTIONS
+========================================= */
+
+.composer-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.composer-options select {
+  flex: 1;
+  min-width: 130px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+
+/* =========================================
+   COMPOSER BUTTONS
+========================================= */
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.composer-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 17px;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-size: 12px;
+  font-weight: 600;
+
+  transition:
+    background var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+.composer-actions button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.ai-button {
+  margin-right: auto;
+
+  background: rgba(139, 92, 246, 0.10);
+  color: var(--accent);
+
+  border-color:
+    rgba(139, 92, 246, 0.25) !important;
+}
+
+.ai-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.draft-button {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border-color: var(--border) !important;
+}
+
+.draft-button:hover {
+  color: var(--text-primary);
+  background: #253047;
+}
+
+.publish-button {
+  background: linear-gradient(
+    135deg,
+    #6366f1,
+    #8b5cf6
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 20px rgba(99, 102, 241, 0.24);
+}
+
+.publish-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 25px rgba(139, 92, 246, 0.35);
+}
+
+
+/* =========================================
+   COMMUNITY FEED
+========================================= */
+
+.feed-title {
+  margin: 30px 0 16px;
+
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+
+  color: var(--text-primary);
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.empty-feed {
+  text-align: center;
+  padding: 42px 24px;
+  color: var(--text-secondary);
+  border-style: dashed;
+}
+
+.empty-feed svg {
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.empty-feed h3 {
+  margin: 14px 0 6px;
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.empty-feed p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+
+/* =========================================
+   JOURNAL CARDS
+========================================= */
+
+.journal-card {
+  margin-bottom: 16px;
+
+  animation: fadeIn 0.35s ease both;
+
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.journal-card:hover {
+  border-color: rgba(139, 92, 246, 0.4);
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.journal-card h3 {
+  margin: 18px 0 10px;
+
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+
+  color: var(--text-primary);
+
+  overflow-wrap: anywhere;
+}
+
+.journal-content {
+  margin: 0;
+
+  font-family: var(--font-writing);
+  font-size: 15px;
+  line-height: 1.95;
+
+  color: #cbd5e1;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   JOURNAL CATEGORY AND VISIBILITY
+========================================= */
+
+.journal-card-header,
+.journal-card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.journal-card-header {
+  justify-content: space-between;
+}
+
+.category-label {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 12px;
+
+  background: var(--primary-soft);
+  color: var(--accent);
+
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: var(--radius-full);
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.visibility-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 4px 10px;
+
+  background: rgba(148, 163, 184, 0.06);
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+
+  font-size: 11px;
+}
+
+
+/* =========================================
+   SOCIAL INTERACTIONS
+========================================= */
+
+.journal-social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.journal-social button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 7px 12px;
+
+  background: rgba(148, 163, 184, 0.04);
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+
+  font-size: 12px;
+
+  transition: var(--transition);
+}
+
+.journal-social button:active {
+  transform: scale(0.93);
+}
+
+.like-button:hover,
+.like-button.liked {
+  color: var(--danger);
+
+  background: rgba(251, 113, 133, 0.10);
+  border-color: rgba(251, 113, 133, 0.25);
+}
+
+.bookmark-button:hover,
+.bookmark-button.bookmarked {
+  color: var(--accent);
+
+  background: var(--primary-soft);
+  border-color: var(--border-active);
+}
+
+
+/* =========================================
+   JOURNAL FOOTER
+========================================= */
+
+.journal-card-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+
+.journal-card small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.journal-status {
+  padding: 4px 10px;
+
+  background: var(--primary-soft);
+  color: var(--accent);
+
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+
+/* =========================================
+   EDIT AND DELETE
+========================================= */
+
+.editing-section {
+  margin-bottom: 24px;
+}
+
+.edit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 7px 12px;
+
+  background: var(--primary-soft);
+  color: var(--accent);
+
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  border-radius: var(--radius-sm);
+
+  font-size: 12px;
+
+  transition: var(--transition);
+}
+
+.edit-button:hover {
+  background: rgba(139, 92, 246, 0.20);
+}
+
+.delete-button {
+  display: grid;
+  place-items: center;
+
+  margin-left: auto;
+  padding: 8px;
+
+  background: transparent;
+  color: var(--danger);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+
+  transition: var(--transition);
+}
+
+.delete-button:hover {
+  background: rgba(251, 113, 133, 0.10);
+  border-color: rgba(251, 113, 133, 0.20);
+}
+
+
+/* =========================================
+   MY JOURNALS AND BOOKMARKS
+========================================= */
+
+.my-journals {
+  width: 100%;
+  max-width: 950px;
+  margin: auto;
+}
+
+.journal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.journal-filters button {
+  padding: 10px 17px;
+
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+
+  font-size: 12px;
+
+  transition: var(--transition);
+}
+
+.journal-filters button:hover {
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+
+.journal-filters button.active {
+  background: var(--primary-soft);
+  color: var(--accent);
+  border-color: var(--border-active);
+}
+
+
+/* =========================================
+   RIGHT DISCOVERY SIDEBAR
+========================================= */
+
+.discover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  position: sticky;
+  top: 24px;
+}
+
+.discover-card {
+  padding: 20px;
+}
+
+.discover-card h3 {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  margin-bottom: 16px;
+}
+
+.discover-card p {
+  margin: 0;
+
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+/* =========================================
+   CATEGORY BUTTONS
+========================================= */
+
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-button {
+  padding: 7px 12px;
+
+  background: var(--bg-input);
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  transition: var(--transition);
+}
+
+.category-button:hover {
+  color: var(--accent);
+  border-color: var(--border-active);
+}
+
+.category-button.active {
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.24),
+    rgba(139, 92, 246, 0.14)
+  );
+
+  color: var(--accent);
+  border-color: var(--border-active);
+}
+
+
+/* =========================================
+   TOP PICKS
+========================================= */
+
+.top-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px;
+  margin-bottom: 9px;
+
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  transition: var(--transition);
+}
+
+.top-pick:hover {
+  border-color: rgba(251, 191, 36, 0.30);
+}
+
+.top-pick:last-child {
+  margin-bottom: 0;
+}
+
+.pick-rank {
+  display: grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--warning);
+
+  border: 1px solid rgba(251, 191, 36, 0.16);
+  border-radius: var(--radius-sm);
+
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.top-pick > div {
+  min-width: 0;
+}
+
+.top-pick h4 {
+  margin: 0 0 5px;
+
+  color: var(--text-primary);
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.top-pick small {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+
+/* =========================================
+   WRITING REMINDER
+========================================= */
+
+.discover-card:last-child {
+  background: linear-gradient(
+    145deg,
+    rgba(139, 92, 246, 0.12),
+    rgba(17, 24, 39, 0.9)
+  );
+
+  border-color: rgba(139, 92, 246, 0.20);
+}
+
+.discover-card:last-child h3 {
+  color: var(--accent);
+}
+
+.discover-card:last-child p {
+  font-family: var(--font-writing);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1180px) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discover-section {
+    position: static;
+
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-layout {
+    gap: 16px;
+  }
+
+  .journal-composer,
+  .journal-card,
+  .discover-card {
+    padding: 17px;
+    border-radius: var(--radius-md);
+  }
+
+  .journal-composer textarea {
+    min-height: 150px;
+    font-size: 14px;
+  }
+
+  .composer-actions {
+    gap: 8px;
+  }
+
+  .composer-actions button {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+  }
+
+  .ai-button {
+    margin-right: 0;
+  }
+
+  .discover-section {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-content {
+    font-size: 14px;
+  }
+
+  .journal-card h3 {
+    font-size: 18px;
+  }
+
+  .empty-feed {
+    padding: 30px 16px;
+  }
+}

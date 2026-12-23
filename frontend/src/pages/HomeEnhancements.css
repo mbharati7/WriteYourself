@@ -1,0 +1,287 @@
+
+/* =====================================
+   COMPOSER HEADER
+===================================== */
+
+.composer-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.composer-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-top: 7px;
+
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.clear-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 7px 12px;
+
+  background: transparent;
+  color: var(--text-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+
+  font-size: 11px;
+
+  transition: var(--transition);
+}
+
+.clear-button:hover {
+  color: var(--danger);
+  background: rgba(251, 113, 133, 0.08);
+  border-color: rgba(251, 113, 133, 0.3);
+}
+
+
+/* =====================================
+   WORD AND CHARACTER COUNT
+===================================== */
+
+.writing-stats {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+
+  margin-top: -5px;
+  margin-bottom: 16px;
+
+  color: var(--text-secondary);
+  font-size: 11px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-dot {
+  color: var(--accent);
+}
+
+
+/* =====================================
+   VISIBILITY INFORMATION
+===================================== */
+
+.visibility-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-top: 15px;
+  padding: 11px 13px;
+
+  background: rgba(139, 92, 246, 0.05);
+
+  border: 1px dashed rgba(139, 92, 246, 0.25);
+  border-radius: var(--radius-md);
+
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.visibility-info svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+
+/* =====================================
+   VALIDATION MESSAGE
+===================================== */
+
+.composer-error {
+  margin-top: 12px;
+  padding: 10px 13px;
+
+  color: var(--danger);
+  background: rgba(251, 113, 133, 0.08);
+
+  border: 1px solid rgba(251, 113, 133, 0.2);
+  border-radius: var(--radius-sm);
+
+  font-size: 12px;
+}
+
+
+/* =====================================
+   WELCOME SECTION
+===================================== */
+
+.welcome-label {
+  display: inline-block;
+
+  margin-bottom: 9px;
+
+  color: var(--accent);
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+
+/* =====================================
+   COMMUNITY FEED HEADER
+===================================== */
+
+.community-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 30px;
+  margin-bottom: 14px;
+}
+
+.community-heading .feed-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin: 0;
+}
+
+.community-heading svg {
+  color: var(--accent);
+}
+
+.feed-count {
+  flex-shrink: 0;
+
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+
+/* =====================================
+   CATEGORY NAVIGATION
+===================================== */
+
+.feed-categories {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  overflow-x: auto;
+
+  padding: 2px 0 10px;
+  margin-bottom: 12px;
+
+  scrollbar-width: thin;
+}
+
+.feed-categories .category-button {
+  flex-shrink: 0;
+
+  padding: 8px 14px;
+
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.feed-categories .category-button.active {
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.1);
+}
+
+
+/* =====================================
+   RIGHT SIDEBAR ENHANCEMENTS
+===================================== */
+
+.discover-card .discover-subtitle {
+  margin-top: -8px;
+  margin-bottom: 16px;
+
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.view-notifications {
+  display: inline-block;
+
+  margin-top: 14px;
+
+  color: var(--accent);
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.view-notifications:hover {
+  text-decoration: underline;
+}
+
+
+/* =====================================
+   IMPROVED DESKTOP LAYOUT
+===================================== */
+
+@media (min-width: 1050px) {
+  .home-layout {
+    grid-template-columns:
+      minmax(0, 1fr) 245px;
+
+    gap: 18px;
+  }
+
+  .discover-section {
+    display: flex;
+    position: sticky;
+    top: 24px;
+  }
+}
+
+@media (min-width: 1350px) {
+  .home-layout {
+    grid-template-columns:
+      minmax(0, 1fr) 280px;
+
+    gap: 24px;
+  }
+}
+
+
+/* =====================================
+   MOBILE ADJUSTMENTS
+===================================== */
+
+@media (max-width: 600px) {
+  .composer-heading h2 {
+    font-size: 19px;
+  }
+
+  .composer-date {
+    font-size: 10px;
+  }
+
+  .community-heading .feed-title {
+    font-size: 17px;
+  }
+
+  .feed-count {
+    font-size: 10px;
+  }
+
+  .feed-categories {
+    gap: 6px;
+  }
+
+  .feed-categories .category-button {
+    padding: 7px 11px;
+  }
+}
