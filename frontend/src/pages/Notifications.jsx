@@ -1,3 +1,4 @@
+import UserAvatar from "../components/UserAvatar";
 import { useState } from "react";
 
 import {
@@ -151,11 +152,45 @@ function Notifications() {
                   : "notification-follow"
               }`}
             >
-              {notification.kind === "like" ? (
-                <Heart size={22} />
-              ) : (
-                <UserPlus size={22} />
-              )}
+              <div style={{ position: "relative", display: "flex" }}>
+
+  <UserAvatar
+    name={notification.actor_name || ""}
+    ownerId={
+      notification.actor_id ??
+      notification.actor_user_id ??
+      notification.actor?.id
+    }
+    avatarUrl={
+      notification.actor_avatar_url ??
+      notification.actor?.avatar_url
+    }
+    size={40}
+    showHobby={false}
+  />
+
+  <span
+    style={{
+      position: "absolute",
+      right: "-3px",
+      bottom: "-3px",
+      width: "18px",
+      height: "18px",
+      borderRadius: "50%",
+      background: "#29223e",
+      color: "#d5b8ff",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      border: "1px solid #b89aed"
+    }}
+  >
+    {notification.kind === "like"
+      ? <Heart size={11} />
+      : <UserPlus size={11} />}
+  </span>
+
+</div>
             </div>
 
             <div className="notification-content">

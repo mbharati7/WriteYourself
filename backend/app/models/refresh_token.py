@@ -1,8 +1,18 @@
 import uuid
+
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, ForeignKey, func
+from sqlalchemy import (
+    String,
+    Integer,
+    DateTime,
+    ForeignKey,
+    func,
+    text
+)
+
 from sqlalchemy.dialects.postgresql import UUID
+
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -36,6 +46,13 @@ class RefreshToken(Base):
         String(64),
         nullable=False,
         unique=True
+    )
+
+    token_version: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default=text("0"),
+        nullable=False
     )
 
     expires_at: Mapped[datetime] = mapped_column(

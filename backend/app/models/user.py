@@ -1,8 +1,18 @@
-
 import uuid
+
 from datetime import datetime
 
-from sqlalchemy import String, Text, Boolean, DateTime, Uuid, func
+from sqlalchemy import (
+    String,
+    Text,
+    Boolean,
+    Integer,
+    DateTime,
+    Uuid,
+    func,
+    text
+)
+
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -32,6 +42,13 @@ class User(Base):
 
     password_hash: Mapped[str] = mapped_column(
         String(255),
+        nullable=False
+    )
+
+    token_version: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default=text("0"),
         nullable=False
     )
 

@@ -20,19 +20,16 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-
 import { useJournals } from "../context/JournalContext";
 
 import { getProfile } from "../services/profileService";
-
 import { getSession } from "../services/api";
 
 import UserAvatar from "../components/UserAvatar";
-
 import AvatarStudio from "../components/AvatarStudio";
+import ChangePassword from "../components/ChangePassword";
 
 import "./Profile.css";
-
 import "./ProfileAvatar.css";
 
 
@@ -52,36 +49,19 @@ function ProfilePage() {
     reloadJournals
   } = useJournals();
 
-
-  const [profile, setProfile] =
-    useState(null);
-
-  const [editing, setEditing] =
-    useState(false);
-
-  const [saving, setSaving] =
-    useState(false);
-
-  const [loading, setLoading] =
-    useState(true);
+  const [profile, setProfile] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [showAvatarStudio, setShowAvatarStudio] =
     useState(false);
 
-  const [name, setName] =
-    useState("");
-
-  const [bio, setBio] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  const [message, setMessage] =
-    useState("");
-
-  const [refreshKey, setRefreshKey] =
-    useState(0);
+  const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
 
   useEffect(() => {
@@ -98,7 +78,6 @@ function ProfilePage() {
       ) return;
 
       setLoading(true);
-
       setError("");
 
       try {
@@ -108,32 +87,25 @@ function ProfilePage() {
         );
 
         if (!cancelled) {
-
           setProfile(response);
-
         }
 
       } catch (error) {
 
         if (!cancelled) {
-
           setError(
             error.message ||
             "Unable to load your profile."
           );
-
         }
 
       } finally {
 
         if (!cancelled) {
-
           setLoading(false);
-
         }
 
       }
-
     }
 
     loadProfile();
@@ -148,47 +120,33 @@ function ProfilePage() {
   function startEditing() {
 
     setName(profile.name);
-
     setBio(profile.bio || "");
-
     setShowAvatarStudio(false);
-
     setEditing(true);
-
     setError("");
-
     setMessage("");
-
   }
 
 
   function cancelEditing() {
 
     setEditing(false);
-
     setError("");
-
   }
 
 
   function openAvatarStudio() {
 
     setEditing(false);
-
     setShowAvatarStudio(true);
-
     setError("");
-
     setMessage("");
-
   }
 
 
   function handleAvatarChange(avatarUrl) {
 
-    const updated = updateUserAvatar(
-      avatarUrl
-    );
+    const updated = updateUserAvatar(avatarUrl);
 
     if (!updated) return;
 
@@ -197,15 +155,11 @@ function ProfilePage() {
       if (!previous) return previous;
 
       return {
-
         ...previous,
-
         avatar_url: avatarUrl
-
       };
 
     });
-
   }
 
 
@@ -220,13 +174,10 @@ function ProfilePage() {
       );
 
       return;
-
     }
 
     setSaving(true);
-
     setError("");
-
     setMessage("");
 
     try {
@@ -234,15 +185,11 @@ function ProfilePage() {
       const previousName = profile.name;
 
       const updatedProfile = await updateUserProfile({
-
         name: name.trim(),
-
         bio: bio.trim() || null
-
       });
 
       setProfile(updatedProfile);
-
       setEditing(false);
 
       setMessage(
@@ -250,9 +197,7 @@ function ProfilePage() {
       );
 
       if (updatedProfile.name !== previousName) {
-
         reloadJournals();
-
       }
 
     } catch (error) {
@@ -267,44 +212,33 @@ function ProfilePage() {
       setSaving(false);
 
     }
-
   }
 
 
   const publishedCount = myJournals.filter(
-
     (journal) => journal.status === "published"
-
   ).length;
 
 
   const draftCount = myJournals.filter(
-
     (journal) => journal.status === "draft"
-
   ).length;
 
 
   const bookmarkCount = journals.filter(
-
     (journal) =>
       journal.isBookmarked &&
       journal.visibility === "public" &&
       journal.status === "published"
-
   ).length;
 
 
   if (loading) {
 
     return (
-
       <div className="wy-profile profile-state">
-
         Loading your profile...
-
       </div>
-
     );
 
   }
@@ -313,7 +247,6 @@ function ProfilePage() {
   if (!profile) {
 
     return (
-
       <div className="wy-profile profile-state">
 
         <p>
@@ -328,60 +261,50 @@ function ProfilePage() {
             )
           }
         >
-
           Try again
-
         </button>
 
       </div>
-
     );
 
   }
 
 
   const stats = [
-
     {
       label: "Followers",
       value: profile.followers_count,
       icon: Users
     },
-
     {
       label: "Following",
       value: profile.following_count,
       icon: UserCheck
     },
-
     {
       label: "Close Friends",
       value: profile.close_friends_count,
       icon: HeartHandshake,
       link: "/explore/close-friends"
     },
-
     {
       label: "Published",
       value: publishedCount,
       icon: BookOpen,
       link: "/journals"
     },
-
     {
       label: "Drafts",
       value: draftCount,
       icon: FileText,
       link: "/journals"
     },
-
     {
       label: "Bookmarks",
       value: bookmarkCount,
       icon: Bookmark,
       link: "/bookmarks"
     }
-
   ];
 
 
@@ -389,13 +312,13 @@ function ProfilePage() {
 
     <section className="wy-profile">
 
+      {/* Profile Hero */}
+
       <div className="profile-hero">
 
         <div className="profile-cover" />
 
         <div className="profile-hero-body">
-
-          {/* User avatar */}
 
           <div className="profile-main-avatar profile-avatar-custom">
 
@@ -406,7 +329,6 @@ function ProfilePage() {
             />
 
           </div>
-
 
           <div className="profile-heading-row">
 
@@ -423,17 +345,13 @@ function ProfilePage() {
                 {new Date(
                   profile.created_at
                 ).toLocaleDateString("en-IN", {
-
                   month: "long",
-
                   year: "numeric"
-
                 })}
 
               </span>
 
             </div>
-
 
             <div className="profile-heading-actions">
 
@@ -446,11 +364,8 @@ function ProfilePage() {
                     className="profile-outline-btn"
                     onClick={startEditing}
                   >
-
                     <Pencil size={17} />
-
                     Edit Profile
-
                   </button>
 
                   <button
@@ -458,11 +373,8 @@ function ProfilePage() {
                     className="profile-avatar-button"
                     onClick={openAvatarStudio}
                   >
-
                     <Palette size={17} />
-
                     Customize Avatar
-
                   </button>
 
                 </>
@@ -472,7 +384,6 @@ function ProfilePage() {
             </div>
 
           </div>
-
 
           <p className="profile-bio">
 
@@ -485,6 +396,8 @@ function ProfilePage() {
 
       </div>
 
+
+      {/* Avatar Studio */}
 
       {showAvatarStudio && (
 
@@ -502,21 +415,19 @@ function ProfilePage() {
       )}
 
 
+      {/* Status Messages */}
+
       {message && (
 
         <div
           className="profile-success"
           role="status"
         >
-
           <CheckCircle2 size={19} />
-
           {message}
-
         </div>
 
       )}
-
 
       {error && (
 
@@ -524,13 +435,13 @@ function ProfilePage() {
           className="profile-error"
           role="alert"
         >
-
           {error}
-
         </div>
 
       )}
 
+
+      {/* Edit Profile */}
 
       {editing && (
 
@@ -544,9 +455,7 @@ function ProfilePage() {
           <div className="profile-form-group">
 
             <label htmlFor="profile-name">
-
               Display name
-
             </label>
 
             <input
@@ -564,13 +473,10 @@ function ProfilePage() {
 
           </div>
 
-
           <div className="profile-form-group">
 
             <label htmlFor="profile-bio">
-
               Bio
-
             </label>
 
             <textarea
@@ -586,13 +492,10 @@ function ProfilePage() {
             />
 
             <span className="profile-character-count">
-
               {bio.length}/500
-
             </span>
 
           </div>
-
 
           <div className="profile-form-actions">
 
@@ -602,11 +505,8 @@ function ProfilePage() {
               onClick={cancelEditing}
               disabled={saving}
             >
-
               Cancel
-
             </button>
-
 
             <button
               type="submit"
@@ -629,7 +529,7 @@ function ProfilePage() {
       )}
 
 
-      {/* Existing profile statistics */}
+      {/* Profile Statistics */}
 
       <div className="profile-section">
 
@@ -638,7 +538,6 @@ function ProfilePage() {
         <div className="profile-stats-grid">
 
           {stats.map(
-
             ({
               label,
               value,
@@ -651,13 +550,10 @@ function ProfilePage() {
                 <>
 
                   <div className="profile-stat-icon">
-
                     <Icon size={22} />
-
                   </div>
 
                   <strong>{value}</strong>
-
                   <span>{label}</span>
 
                 </>
@@ -671,9 +567,7 @@ function ProfilePage() {
                   className="profile-stat-card"
                   key={label}
                 >
-
                   {content}
-
                 </Link>
 
               ) : (
@@ -682,15 +576,12 @@ function ProfilePage() {
                   className="profile-stat-card"
                   key={label}
                 >
-
                   {content}
-
                 </div>
 
               );
 
             }
-
           )}
 
         </div>
@@ -698,7 +589,7 @@ function ProfilePage() {
       </div>
 
 
-      {/* Existing account information */}
+      {/* Account Information */}
 
       <div className="profile-section">
 
@@ -720,7 +611,6 @@ function ProfilePage() {
 
           </div>
 
-
           <div className="profile-info-row">
 
             <Mail size={21} />
@@ -730,15 +620,12 @@ function ProfilePage() {
               <span>Email address</span>
 
               <strong>
-
                 {profile.email || user?.email}
-
               </strong>
 
             </div>
 
           </div>
-
 
           <div className="profile-info-row">
 
@@ -753,13 +640,9 @@ function ProfilePage() {
                 {new Date(
                   profile.created_at
                 ).toLocaleDateString("en-IN", {
-
                   day: "numeric",
-
                   month: "long",
-
                   year: "numeric"
-
                 })}
 
               </strong>
@@ -773,7 +656,12 @@ function ProfilePage() {
       </div>
 
 
-      {/* Existing close friends management */}
+      {/* Account Security — NEW */}
+
+      <ChangePassword />
+
+
+      {/* Close Friends Management */}
 
       <Link
         to="/explore/close-friends"
@@ -787,10 +675,8 @@ function ProfilePage() {
           <strong>Manage Close Friends</strong>
 
           <span>
-
             Choose who can view your restricted
             writings.
-
           </span>
 
         </div>

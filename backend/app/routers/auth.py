@@ -1,4 +1,5 @@
 import os
+
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -12,6 +13,7 @@ from fastapi import (
 )
 
 from fastapi.responses import JSONResponse
+
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -27,6 +29,8 @@ from app.schemas.auth import (
     TokenResponse
 )
 
+from app.schemas.password import ChangePasswordRequest
+
 from app.services.auth_service import (
     register_user,
     authenticate_user
@@ -39,7 +43,12 @@ from app.services.refresh_token_service import (
     revoke_refresh_token
 )
 
+from app.services.password_service import (
+    change_user_password
+)
+
 from app.core.security import create_access_token
+
 from app.core.dependencies import get_current_user
 
 
@@ -53,8 +62,7 @@ REFRESH_COOKIE_NAME = "writeyourself_refresh"
 
 REFRESH_COOKIE_PATH = "/api/auth"
 
-# Secure cookies are enabled by default.
-# Disable only for local HTTP development.
+
 COOKIE_SECURE = (
     os.getenv("WRITEYOURSELF_LOCAL_DEVELOPMENT") != "1"
 )
@@ -86,8 +94,11 @@ def verify_request_origin(request: Request):
     if origin not in TRUSTED_ORIGINS:
 
         raise HTTPException(
+
             status_code=status.HTTP_403_FORBIDDEN,
+
             detail="Untrusted request origin"
+
         )
 
 
@@ -101,24 +112,36 @@ def set_refresh_cookie(
     )
 
     remaining_seconds = max(
+
         0,
+
         int(
             (
                 expires_at_utc -
                 datetime.now(timezone.utc)
             ).total_seconds()
         )
+
     )
 
     response.set_cookie(
+
         key=REFRESH_COOKIE_NAME,
+
         value=grant.raw_token,
+
         max_age=remaining_seconds,
+
         expires=expires_at_utc,
+
         httponly=True,
+
         secure=COOKIE_SECURE,
+
         samesite="lax",
+
         path=REFRESH_COOKIE_PATH
+
     )
 
     response.headers["Cache-Control"] = "no-store"
@@ -127,11 +150,17 @@ def set_refresh_cookie(
 def clear_refresh_cookie(response: Response):
 
     response.delete_cookie(
+
         key=REFRESH_COOKIE_NAME,
+
         path=REFRESH_COOKIE_PATH,
+
         httponly=True,
+
         secure=COOKIE_SECURE,
+
         samesite="lax"
+
     )
 
     response.headers["Cache-Control"] = "no-store"
@@ -140,10 +169,13 @@ def clear_refresh_cookie(response: Response):
 def expired_session_response():
 
     response = JSONResponse(
+
         status_code=status.HTTP_401_UNAUTHORIZED,
+
         content={
             "detail": "Invalid or expired session"
         }
+
     )
 
     clear_refresh_cookie(response)
@@ -157,8 +189,11 @@ def expired_session_response():
     status_code=status.HTTP_201_CREATED
 )
 def register(
+
     user_data: UserCreate,
+
     db: Session = Depends(get_db)
+
 ):
 
     return register_user(db, user_data)
@@ -169,33 +204,49 @@ def register(
     response_model=TokenResponse
 )
 def login(
+
     credentials: LoginRequest,
+
     request: Request,
+
     response: Response,
+
     db: Session = Depends(get_db)
+
 ):
 
     verify_request_origin(request)
 
     user = authenticate_user(
+
         db,
+
         credentials.email,
+
         credentials.password
+
     )
 
     if not user:
 
         raise HTTPException(
+
             status_code=status.HTTP_401_UNAUTHORIZED,
+
             detail="Invalid email or password",
+
             headers={
                 "WWW-Authenticate": "Bearer"
             }
+
         )
+
 
     user_id = user.id
 
-    # Revoke the previous browser session
+    token_version = user.token_version
+
+
     existing_token = request.cookies.get(
         REFRESH_COOKIE_NAME
     )
@@ -207,27 +258,61 @@ def login(
             existing_token
         )
 
-    # Generate JWT access token
-    access_token = create_access_token(
-        str(user_id)
-    )
 
-    # Create refresh session
     grant = create_refresh_token(
+
         db,
-        user_id
+
+        user_id,
+
+        token_version
+
     )
 
-    # Send refresh token through HttpOnly cookie
+
+    user = db.get(User, user_id)
+
+    if (
+
+        not user
+
+        or not user.is_active
+
+        or user.token_version != grant.token_version
+
+    ):
+
+        revoke_refresh_token(
+            db,
+            grant.raw_token
+        )
+
+        return expired_session_response()
+
+
+    access_token = create_access_token(
+
+        str(user_id),
+
+        grant.token_version
+
+    )
+
+
     set_refresh_cookie(
         response,
         grant
     )
 
+
     return {
+
         "access_token": access_token,
+
         "token_type": "bearer",
+
         "user": user
+
     }
 
 
@@ -236,12 +321,17 @@ def login(
     response_model=TokenResponse
 )
 def refresh_session(
+
     request: Request,
+
     response: Response,
+
     db: Session = Depends(get_db)
+
 ):
 
     verify_request_origin(request)
+
 
     raw_token = request.cookies.get(
         REFRESH_COOKIE_NAME
@@ -250,6 +340,7 @@ def refresh_session(
     if not raw_token:
 
         return expired_session_response()
+
 
     try:
 
@@ -266,12 +357,22 @@ def refresh_session(
 
         raise
 
+
     user = db.get(
         User,
         grant.user_id
     )
 
-    if not user or not user.is_active:
+
+    if (
+
+        not user
+
+        or not user.is_active
+
+        or user.token_version != grant.token_version
+
+    ):
 
         revoke_refresh_token(
             db,
@@ -280,19 +381,30 @@ def refresh_session(
 
         return expired_session_response()
 
+
     access_token = create_access_token(
-        str(user.id)
+
+        str(user.id),
+
+        grant.token_version
+
     )
+
 
     set_refresh_cookie(
         response,
         grant
     )
 
+
     return {
+
         "access_token": access_token,
+
         "token_type": "bearer",
+
         "user": user
+
     }
 
 
@@ -301,8 +413,11 @@ def refresh_session(
     status_code=status.HTTP_204_NO_CONTENT
 )
 def logout(
+
     request: Request,
+
     db: Session = Depends(get_db)
+
 ):
 
     verify_request_origin(request)
@@ -318,9 +433,51 @@ def logout(
             raw_token
         )
 
+
     response = Response(
         status_code=status.HTTP_204_NO_CONTENT
     )
+
+    clear_refresh_cookie(response)
+
+    return response
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response
+)
+def change_password(
+
+    password_data: ChangePasswordRequest,
+
+    request: Request,
+
+    db: Session = Depends(get_db),
+
+    current_user: User = Depends(get_current_user)
+
+):
+
+    verify_request_origin(request)
+
+
+    change_user_password(
+
+        db,
+
+        current_user,
+
+        password_data
+
+    )
+
+
+    response = Response(
+        status_code=status.HTTP_204_NO_CONTENT
+    )
+
 
     clear_refresh_cookie(response)
 
@@ -332,7 +489,9 @@ def logout(
     response_model=UserResponse
 )
 def get_my_profile(
+
     current_user: User = Depends(get_current_user)
+
 ):
 
     return current_user

@@ -1,3 +1,4 @@
+import UserAvatar from "../components/UserAvatar";
 import { useEffect, useState } from "react";
 
 import {
@@ -27,17 +28,6 @@ import "./CloseFriends.css";
 
 const PAGE_SIZE = 20;
 
-function getInitials(name) {
-  return (
-    name
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() || "U"
-  );
-}
 
 function CloseFriends() {
   const { token } = useAuth();
@@ -228,9 +218,11 @@ function CloseFriends() {
         className="cf-writer-card"
         key={writer.id}
       >
-        <div className="cf-avatar">
-          {getInitials(writer.name)}
-        </div>
+        <UserAvatar
+          name={writer.name}
+          ownerId={writer.id}
+          size={48}
+        />
 
         <div className="cf-writer-info">
           <h3>{writer.name}</h3>
@@ -464,11 +456,11 @@ function CloseFriends() {
                 key={journal.id}
               >
                 <div className="cf-journal-author">
-                  <div className="cf-avatar">
-                    {getInitials(
-                      journal.author_name
-                    )}
-                  </div>
+                  <UserAvatar
+                    name={journal.author_name}
+                    ownerId={journal.user_id}
+                    size={44}
+                  />
 
                   <div>
                     <h3>{journal.author_name}</h3>

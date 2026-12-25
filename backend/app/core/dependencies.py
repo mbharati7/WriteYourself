@@ -1,4 +1,3 @@
-
 from uuid import UUID
 
 import jwt
@@ -17,28 +16,44 @@ from fastapi.security import (
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+
 from app.models.user import User
+
 from app.core.security import decode_access_token
 
 
-bearer_scheme = HTTPBearer(auto_error=False)
+bearer_scheme = HTTPBearer(
+    auto_error=False
+)
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(
-        bearer_scheme
-    ),
+
+    credentials: HTTPAuthorizationCredentials | None
+    = Depends(bearer_scheme),
+
     db: Session = Depends(get_db)
+
 ) -> User:
 
+
     credentials_exception = HTTPException(
+
         status_code=status.HTTP_401_UNAUTHORIZED,
+
         detail="Invalid or expired authentication token",
-        headers={"WWW-Authenticate": "Bearer"}
+
+        headers={
+            "WWW-Authenticate": "Bearer"
+        }
+
     )
 
+
     if credentials is None:
+
         raise credentials_exception
+
 
     try:
 
@@ -46,20 +61,41 @@ def get_current_user(
             credentials.credentials
         )
 
-        user_id = UUID(payload["sub"])
+        user_id = UUID(
+            payload["sub"]
+        )
+
+        token_version = payload["ver"]
 
     except (
+
         jwt.InvalidTokenError,
+
         ValueError,
+
         TypeError,
+
         KeyError
+
     ):
 
         raise credentials_exception
 
-    user = db.get(User, user_id)
+
+    user = db.get(
+        User,
+        user_id
+    )
+
 
     if user is None or not user.is_active:
+
         raise credentials_exception
+
+
+    if user.token_version != token_version:
+
+        raise credentials_exception
+
 
     return user

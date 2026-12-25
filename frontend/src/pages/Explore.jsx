@@ -1,3 +1,4 @@
+import UserAvatar from "../components/UserAvatar";
 import { useEffect, useState } from "react";
 
 import {
@@ -26,17 +27,6 @@ import "./Explore.css";
 
 const PAGE_SIZE = 20;
 
-function getInitials(name) {
-  return (
-    name
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() || "U"
-  );
-}
 
 function Explore() {
   const { token } = useAuth();
@@ -230,9 +220,11 @@ function Explore() {
             <div className="explore-profile-cover" />
 
             <div className="explore-profile-body">
-              <div className="explore-avatar large">
-                {getInitials(selectedUser.name)}
-              </div>
+              <UserAvatar
+                name={selectedUser.name}
+                ownerId={selectedUser.id}
+                size={92}
+              />
 
               <div className="explore-profile-heading">
                 <h1>{selectedUser.name}</h1>
@@ -383,9 +375,11 @@ function Explore() {
                   key={writer.id}
                 >
                   <div className="explore-writer-top">
-                    <div className="explore-avatar">
-                      {getInitials(writer.name)}
-                    </div>
+                    <UserAvatar
+                      name={writer.name}
+                      ownerId={writer.id}
+                      size={52}
+                    />
 
                     <div className="explore-writer-info">
                       <h3>{writer.name}</h3>
