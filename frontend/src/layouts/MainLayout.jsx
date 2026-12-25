@@ -30,27 +30,43 @@ import { useAuth } from "../context/AuthContext";
 import { useJournals } from "../context/JournalContext";
 import { useNotifications } from "../context/NotificationContext";
 
+import UserAvatar from "../components/UserAvatar";
+
 import "./MainLayout.css";
 import "./NotificationBadge.css";
 
 
 const mainNavigation = [
+
   { name: "Home Feed", path: "/", icon: House },
+
   { name: "My Journals", path: "/journals", icon: BookOpen },
+
   { name: "Bookmarks", path: "/bookmarks", icon: Bookmark },
+
   { name: "Notifications", path: "/notifications", icon: Bell },
+
   { name: "Profile", path: "/profile", icon: UserRound },
+
   { name: "Explore", path: "/explore", icon: Compass }
+
 ];
 
 
 const discoverNavigation = [
+
   { name: "Journal Entries", category: "Journal", icon: PenLine },
+
   { name: "Shayari", category: "Shayari", icon: Quote },
+
   { name: "Poetry", category: "Poetry", icon: Feather },
+
   { name: "Music Picks", category: "Music", icon: Music2 },
+
   { name: "Movies", category: "Movies", icon: Film },
+
   { name: "Short Stories", category: "Stories", icon: BookOpenText }
+
 ];
 
 
@@ -92,9 +108,11 @@ function MainLayout() {
       const success = await logout();
 
       if (success) {
+
         navigate("/login", {
           replace: true
         });
+
       }
 
     } finally {
@@ -102,10 +120,12 @@ function MainLayout() {
       setIsLoggingOut(false);
 
     }
+
   }
 
 
   return (
+
     <div className="app-shell">
 
       <header className="top-header">
@@ -113,15 +133,24 @@ function MainLayout() {
         <Link to="/" className="brand">
 
           <div className="brand-logo">
-            <Feather size={25} strokeWidth={1.8} />
+
+            <Feather
+              size={25}
+              strokeWidth={1.8}
+            />
+
           </div>
 
           <div className="brand-text">
+
             <h1>WriteYourself</h1>
+
             <p>Write • Share • Inspire</p>
+
           </div>
 
         </Link>
+
 
         <div className="header-actions">
 
@@ -135,23 +164,33 @@ function MainLayout() {
             <Bell size={20} />
 
             {unreadCount > 0 && (
+
               <span
                 className="notification-header-badge"
                 aria-hidden="true"
               >
+
                 {notificationCount}
+
               </span>
+
             )}
 
           </Link>
 
-          <Link to="/profile" className="profile-pill">
 
-            <div className="profile-avatar">
-              {user?.name
-                ? user.name.charAt(0).toUpperCase()
-                : <UserRound size={19} />}
-            </div>
+          <Link
+            to="/profile"
+            className="profile-pill"
+          >
+
+            <UserAvatar
+              name={user?.name || ""}
+              ownerId={user?.id}
+              avatarUrl={user?.avatar_url}
+              size={42}
+              showHobby={false}
+            />
 
             <div
               className="profile-details"
@@ -168,7 +207,9 @@ function MainLayout() {
                   whiteSpace: "nowrap"
                 }}
               >
+
                 {user?.name || "My Profile"}
+
               </strong>
 
               <span>Creator space</span>
@@ -176,6 +217,7 @@ function MainLayout() {
             </div>
 
           </Link>
+
 
           <button
             type="button"
@@ -191,12 +233,16 @@ function MainLayout() {
           >
 
             {isLoggingOut ? (
+
               <LoaderCircle
                 size={19}
                 className="logout-spinner"
               />
+
             ) : (
+
               <LogOut size={19} />
+
             )}
 
           </button>
@@ -205,6 +251,7 @@ function MainLayout() {
 
       </header>
 
+
       <div className="app-layout">
 
         <aside className="sidebar">
@@ -212,7 +259,9 @@ function MainLayout() {
           <div className="sidebar-section">
 
             <p className="sidebar-label">
+
               Workspace
+
             </p>
 
             <nav className="navigation">
@@ -248,7 +297,9 @@ function MainLayout() {
                           className="sidebar-notification-count"
                           aria-hidden="true"
                         >
+
                           {notificationCount}
+
                         </span>
 
                     )}
@@ -256,16 +307,20 @@ function MainLayout() {
                   </NavLink>
 
                 );
+
               })}
 
             </nav>
 
           </div>
 
+
           <div className="sidebar-section">
 
             <p className="sidebar-label">
+
               Discover
+
             </p>
 
             <nav className="navigation">
@@ -288,11 +343,13 @@ function MainLayout() {
                   </Link>
 
                 );
+
               })}
 
             </nav>
 
           </div>
+
 
           <div className="sidebar-footer">
 
@@ -301,13 +358,16 @@ function MainLayout() {
             <h4>Your words matter.</h4>
 
             <p>
+
               Write freely. Share thoughtfully.
               Inspire someone today.
+
             </p>
 
           </div>
 
         </aside>
+
 
         <main className="main-content">
 
@@ -342,7 +402,9 @@ function MainLayout() {
                 style={{ margin: "18px auto 0" }}
                 onClick={reloadJournals}
               >
+
                 Try again
+
               </button>
 
             </div>
@@ -358,7 +420,9 @@ function MainLayout() {
       </div>
 
     </div>
+
   );
+
 }
 
 export default MainLayout;

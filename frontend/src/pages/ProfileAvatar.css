@@ -1,0 +1,94 @@
+.profile-main-avatar.profile-avatar-custom {
+
+  display: grid;
+
+  place-items: center;
+
+  overflow: visible;
+
+  background: transparent;
+
+}
+
+
+.profile-heading-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+}
+
+
+.profile-avatar-button {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  background: rgba(143, 93, 213, 0.14);
+
+  border: 1px solid rgba(183, 143, 255, 0.45);
+
+  border-radius: 11px;
+
+  padding: 11px 16px;
+
+  color: #cdb6ff;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+
+.profile-avatar-button:hover {
+
+  background: rgba(143, 93, 213, 0.26);
+
+  border-color: #bda2f8;
+
+  color: #eee4ff;
+
+}
+
+
+.profile-avatar-studio-container {
+
+  margin-top: 24px;
+
+  margin-bottom: 24px;
+
+}
+
+
+@media (max-width: 600px) {
+
+  .profile-heading-actions {
+
+    width: 100%;
+
+    margin-top: 12px;
+
+  }
+
+  .profile-heading-actions button {
+
+    flex: 1;
+
+  }
+
+}

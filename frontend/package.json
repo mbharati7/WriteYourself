@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dicebear/core": "11.2.1",
+    "@dicebear/styles": "11.2.1",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/lora": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",

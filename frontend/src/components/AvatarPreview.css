@@ -1,0 +1,62 @@
+.wy-avatar {
+  position: relative;
+  width: var(--avatar-size, 48px);
+  height: var(--avatar-size, 48px);
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.wy-avatar-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid rgba(190, 158, 255, 0.24);
+}
+
+.wy-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  background: linear-gradient(
+    135deg,
+    #8359e8,
+    #a64bcd
+  );
+
+  color: #ffffff;
+  font-size: calc(var(--avatar-size) * 0.38);
+  font-weight: 600;
+}
+
+.wy-avatar-hobby {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+
+  width: calc(var(--avatar-size) * 0.24);
+  height: calc(var(--avatar-size) * 0.24);
+
+  min-width: 16px;
+  min-height: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #29223e;
+  border: 1.5px solid #b8a0e9;
+  border-radius: 50%;
+
+  font-size: max(
+    10px,
+    calc(var(--avatar-size) * 0.13)
+  );
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}

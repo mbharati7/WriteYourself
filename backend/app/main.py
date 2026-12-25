@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import (
@@ -8,7 +9,8 @@ from app.routers import (
     discovery,
     close_friend,
     profile,
-    notification
+    notification,
+    avatar
 )
 
 
@@ -31,12 +33,20 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
+
 app.include_router(journal.router)
+
 app.include_router(social.router)
+
 app.include_router(discovery.router)
+
 app.include_router(close_friend.router)
+
 app.include_router(profile.router)
+
 app.include_router(notification.router)
+
+app.include_router(avatar.router)
 
 
 @app.get("/")
