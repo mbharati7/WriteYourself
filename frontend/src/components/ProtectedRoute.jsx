@@ -1,4 +1,3 @@
-
 import {
   Navigate,
   Outlet
@@ -6,8 +5,17 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 
+
 function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+
+  const {
+    isAuthenticated,
+    isInitializing
+  } = useAuth();
+
+  if (isInitializing) {
+    return <p>Checking your session...</p>;
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;

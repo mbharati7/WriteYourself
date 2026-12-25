@@ -1,0 +1,183 @@
+.home-notification-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-bottom: 18px;
+}
+
+.home-notification-heading h3 {
+  margin: 0;
+}
+
+.home-unread-count {
+  padding: 5px 9px;
+
+  border: 1px solid #a855f730;
+  border-radius: 20px;
+
+  background: #a855f718;
+  color: #d8b4fe;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.home-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 13px 10px;
+
+  border: 1px solid #30374a;
+  border-radius: 12px;
+
+  background: #101625;
+
+  text-decoration: none;
+
+  transition: 0.2s ease;
+}
+
+.home-notification-item:hover {
+  background: #252036;
+  border-color: #9274c7;
+}
+
+.home-notification-unread {
+  background: #211c32;
+  border-color: #7750ad45;
+}
+
+.home-notification-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 33px;
+  height: 33px;
+
+  border-radius: 10px;
+
+  flex-shrink: 0;
+}
+
+.home-notification-like {
+  background: #ec489920;
+  color: #f472b6;
+}
+
+.home-notification-follow {
+  background: #a855f730;
+  color: #c4b5fd;
+}
+
+.home-notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-notification-content p {
+  margin: 0;
+
+  color: #aeb8cd;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.home-notification-content strong {
+  color: #e7defa;
+  font-weight: 600;
+}
+
+.home-notification-title {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #bca7e9;
+  font-size: 11px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-notification-content time {
+  display: block;
+
+  margin-top: 5px;
+
+  color: #8993a8;
+  font-size: 10px;
+}
+
+.home-unread-dot {
+  width: 7px;
+  height: 7px;
+
+  margin-top: 5px;
+
+  background: #a78bfa;
+  border-radius: 50%;
+
+  flex-shrink: 0;
+}
+
+.home-notification-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 20px 5px;
+
+  text-align: center;
+  color: #9899b1;
+}
+
+.home-notification-empty svg {
+  color: #a78bfa;
+  margin-bottom: 12px;
+}
+
+.home-notification-empty p {
+  color: #b7b0cd;
+  margin: 5px 0;
+}
+
+.home-notification-empty small {
+  color: #929bb0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.home-view-notifications {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-top: 18px;
+
+  color: #c4b5fd;
+  font-size: 12px;
+
+  text-decoration: none;
+}
+
+.home-view-notifications:hover {
+  color: #e9d5ff;
+}

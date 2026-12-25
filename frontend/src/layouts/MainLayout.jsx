@@ -1,3 +1,4 @@
+import { useState } from "react";
 
 import {
   NavLink,
@@ -27,8 +28,11 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 import { useJournals } from "../context/JournalContext";
+import { useNotifications } from "../context/NotificationContext";
 
 import "./MainLayout.css";
+import "./NotificationBadge.css";
+
 
 const mainNavigation = [
   { name: "Home Feed", path: "/", icon: House },
@@ -39,6 +43,7 @@ const mainNavigation = [
   { name: "Explore", path: "/explore", icon: Compass }
 ];
 
+
 const discoverNavigation = [
   { name: "Journal Entries", category: "Journal", icon: PenLine },
   { name: "Shayari", category: "Shayari", icon: Quote },
@@ -48,7 +53,9 @@ const discoverNavigation = [
   { name: "Short Stories", category: "Stories", icon: BookOpenText }
 ];
 
+
 function MainLayout() {
+
   const { user, logout } = useAuth();
 
   const {
@@ -57,19 +64,46 @@ function MainLayout() {
     reloadJournals
   } = useJournals();
 
+  const { unreadCount } = useNotifications();
+
+  const [isLoggingOut, setIsLoggingOut] =
+    useState(false);
+
   const navigate = useNavigate();
 
-  function handleLogout() {
+  const notificationCount =
+    unreadCount > 99 ? "99+" : unreadCount;
+
+
+  async function handleLogout() {
+
+    if (isLoggingOut) return;
+
     const confirmed = window.confirm(
-      "Sign out? Saved journals will remain available. Unsaved writing and temporary social interactions may be lost."
+      "Sign out? Your saved journals, bookmarks and other activity will remain available. Unsaved writing may be lost."
     );
 
     if (!confirmed) return;
 
-    logout();
+    setIsLoggingOut(true);
 
-    navigate("/login", { replace: true });
+    try {
+
+      const success = await logout();
+
+      if (success) {
+        navigate("/login", {
+          replace: true
+        });
+      }
+
+    } finally {
+
+      setIsLoggingOut(false);
+
+    }
   }
+
 
   return (
     <div className="app-shell">
@@ -93,10 +127,22 @@ function MainLayout() {
 
           <Link
             to="/notifications"
-            className="header-icon"
-            aria-label="Notifications"
+            className="header-icon notification-header-link"
+            aria-label={`Notifications, ${unreadCount} unread`}
+            title={`${unreadCount} unread notifications`}
           >
+
             <Bell size={20} />
+
+            {unreadCount > 0 && (
+              <span
+                className="notification-header-badge"
+                aria-hidden="true"
+              >
+                {notificationCount}
+              </span>
+            )}
+
           </Link>
 
           <Link to="/profile" className="profile-pill">
@@ -114,6 +160,7 @@ function MainLayout() {
                 minWidth: 0
               }}
             >
+
               <strong
                 style={{
                   overflow: "hidden",
@@ -125,6 +172,7 @@ function MainLayout() {
               </strong>
 
               <span>Creator space</span>
+
             </div>
 
           </Link>
@@ -133,10 +181,24 @@ function MainLayout() {
             type="button"
             className="header-icon"
             onClick={handleLogout}
-            title="Sign out"
+            disabled={isLoggingOut}
+            title={
+              isLoggingOut
+                ? "Signing out..."
+                : "Sign out"
+            }
             aria-label="Sign out"
           >
-            <LogOut size={19} />
+
+            {isLoggingOut ? (
+              <LoaderCircle
+                size={19}
+                className="logout-spinner"
+              />
+            ) : (
+              <LogOut size={19} />
+            )}
+
           </button>
 
         </div>
@@ -156,17 +218,43 @@ function MainLayout() {
             <nav className="navigation">
 
               {mainNavigation.map((item) => {
+
                 const Icon = item.icon;
 
+                const isNotificationLink =
+                  item.path === "/notifications";
+
                 return (
+
                   <NavLink
                     key={item.path}
                     to={item.path}
                     end={item.path === "/"}
+                    aria-label={
+                      isNotificationLink
+                        ? `Notifications, ${unreadCount} unread`
+                        : undefined
+                    }
                   >
+
                     <Icon size={18} />
+
                     <span>{item.name}</span>
+
+                    {isNotificationLink &&
+                      unreadCount > 0 && (
+
+                        <span
+                          className="sidebar-notification-count"
+                          aria-hidden="true"
+                        >
+                          {notificationCount}
+                        </span>
+
+                    )}
+
                   </NavLink>
+
                 );
               })}
 
@@ -183,16 +271,22 @@ function MainLayout() {
             <nav className="navigation">
 
               {discoverNavigation.map((item) => {
+
                 const Icon = item.icon;
 
                 return (
+
                   <Link
                     key={item.category}
                     to={`/?category=${item.category}`}
                   >
+
                     <Icon size={18} />
+
                     <span>{item.name}</span>
+
                   </Link>
+
                 );
               })}
 
@@ -223,8 +317,11 @@ function MainLayout() {
               className="empty-feed"
               role="status"
             >
+
               <LoaderCircle size={32} />
+
               <h3>Loading your journals...</h3>
+
             </div>
 
           ) : loadError ? (
@@ -233,16 +330,12 @@ function MainLayout() {
               className="empty-feed"
               role="alert"
             >
+
               <AlertCircle size={32} />
 
               <h3>Unable to load journals</h3>
 
               <p>{loadError}</p>
-
-              <p>
-                If your session has expired,
-                sign out and sign in again.
-              </p>
 
               <button
                 className="edit-button"

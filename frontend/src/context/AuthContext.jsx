@@ -1,49 +1,99 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
+  useSyncExternalStore
 } from "react";
 
 import {
   loginUser,
   registerUser,
-  getCurrentUser,
+  restoreUserSession,
+  logoutUser
 } from "../services/authService";
 
 import {
-  updateProfile as updateProfileAPI,
+  getSession,
+  subscribeToSession,
+  mergeSessionUser
+} from "../services/api";
+
+import {
+  updateProfile as updateProfileAPI
 } from "../services/profileService";
 
 const AuthContext = createContext(null);
 
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
+
+  const session = useSyncExternalStore(
+    subscribeToSession,
+    getSession
+  );
+
+  const [isInitializing, setIsInitializing] =
+    useState(true);
+
+  const [initializationError, setInitializationError] =
+    useState("");
+
+  const [retryKey, setRetryKey] =
+    useState(0);
 
   const user = session?.user ?? null;
+
   const token = session?.token ?? null;
 
-  const isAuthenticated = Boolean(user && token);
+  const isAuthenticated = Boolean(
+    user && token
+  );
+
+
+  useEffect(() => {
+    let active = true;
+
+    async function initializeSession() {
+      try {
+        await restoreUserSession();
+
+      } catch (error) {
+        if (active) {
+          setInitializationError(
+            error.message
+          );
+        }
+
+      } finally {
+        if (active) {
+          setIsInitializing(false);
+        }
+      }
+    }
+
+    initializeSession();
+
+    return () => {
+      active = false;
+    };
+
+  }, [retryKey]);
+
 
   async function login(credentials) {
-    const response = await loginUser(credentials);
-
-    const accessToken = response.access_token;
-
-    const currentUser = await getCurrentUser(
-      accessToken
+    const response = await loginUser(
+      credentials
     );
 
-    setSession({
-      user: currentUser,
-      token: accessToken,
-    });
-
-    return currentUser;
+    return response.user;
   }
+
 
   async function signup(userData) {
     return await registerUser(userData);
   }
+
 
   async function updateUserProfile(profileData) {
     if (!token) {
@@ -57,27 +107,97 @@ export function AuthProvider({ children }) {
       token
     );
 
-    setSession((previous) => {
-      if (!previous || previous.token !== token) {
-        return previous;
-      }
-
-      return {
-        ...previous,
-
-        user: {
-          ...previous.user,
-          ...updatedProfile,
-        },
-      };
-    });
+    mergeSessionUser(
+      updatedProfile,
+      token
+    );
 
     return updatedProfile;
   }
 
-  function logout() {
-    setSession(null);
+
+  async function logout() {
+    try {
+      await logoutUser();
+
+      return true;
+
+    } catch (error) {
+      window.alert(
+        `Unable to log out. ${error.message}`
+      );
+
+      return false;
+    }
   }
+
+
+  function retryInitialization() {
+    setInitializationError("");
+
+    setIsInitializing(true);
+
+    setRetryKey(previous => previous + 1);
+  }
+
+
+  if (isInitializing) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "#f5effc",
+          color: "#65469b"
+        }}
+      >
+        <h2>WriteYourself</h2>
+
+        <p>Restoring your session...</p>
+      </div>
+    );
+  }
+
+
+  if (initializationError) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "24px",
+          background: "#f5effc",
+          color: "#65469b"
+        }}
+      >
+        <h2>Unable to connect</h2>
+
+        <p>{initializationError}</p>
+
+        <button
+          onClick={retryInitialization}
+          style={{
+            padding: "10px 24px",
+            marginTop: "15px",
+            background: "#7853b0",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "8px",
+            cursor: "pointer"
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
 
   return (
     <AuthContext.Provider
@@ -85,16 +205,18 @@ export function AuthProvider({ children }) {
         user,
         token,
         isAuthenticated,
+        isInitializing,
         login,
         signup,
         logout,
-        updateUserProfile,
+        updateUserProfile
       }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
+
 
 export function useAuth() {
   const context = useContext(AuthContext);
