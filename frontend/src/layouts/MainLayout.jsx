@@ -23,7 +23,10 @@ import {
   Compass,
   LogOut,
   LoaderCircle,
-  AlertCircle
+  AlertCircle,
+  Menu,
+  X,
+  ChevronDown
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -37,36 +40,22 @@ import "./NotificationBadge.css";
 
 
 const mainNavigation = [
-
   { name: "Home Feed", path: "/", icon: House },
-
   { name: "My Journals", path: "/journals", icon: BookOpen },
-
   { name: "Bookmarks", path: "/bookmarks", icon: Bookmark },
-
   { name: "Notifications", path: "/notifications", icon: Bell },
-
   { name: "Profile", path: "/profile", icon: UserRound },
-
   { name: "Explore", path: "/explore", icon: Compass }
-
 ];
 
 
 const discoverNavigation = [
-
   { name: "Journal Entries", category: "Journal", icon: PenLine },
-
   { name: "Shayari", category: "Shayari", icon: Quote },
-
   { name: "Poetry", category: "Poetry", icon: Feather },
-
   { name: "Music Picks", category: "Music", icon: Music2 },
-
   { name: "Movies", category: "Movies", icon: Film },
-
   { name: "Short Stories", category: "Stories", icon: BookOpenText }
-
 ];
 
 
@@ -85,10 +74,18 @@ function MainLayout() {
   const [isLoggingOut, setIsLoggingOut] =
     useState(false);
 
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
+
   const navigate = useNavigate();
 
   const notificationCount =
     unreadCount > 99 ? "99+" : unreadCount;
+
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
 
 
   async function handleLogout() {
@@ -108,6 +105,8 @@ function MainLayout() {
       const success = await logout();
 
       if (success) {
+
+        closeMobileMenu();
 
         navigate("/login", {
           replace: true
@@ -130,7 +129,11 @@ function MainLayout() {
 
       <header className="top-header">
 
-        <Link to="/" className="brand">
+        <Link
+          to="/"
+          className="brand"
+          onClick={closeMobileMenu}
+        >
 
           <div className="brand-logo">
 
@@ -159,6 +162,7 @@ function MainLayout() {
             className="header-icon notification-header-link"
             aria-label={`Notifications, ${unreadCount} unread`}
             title={`${unreadCount} unread notifications`}
+            onClick={closeMobileMenu}
           >
 
             <Bell size={20} />
@@ -169,9 +173,7 @@ function MainLayout() {
                 className="notification-header-badge"
                 aria-hidden="true"
               >
-
                 {notificationCount}
-
               </span>
 
             )}
@@ -182,6 +184,8 @@ function MainLayout() {
           <Link
             to="/profile"
             className="profile-pill"
+            onClick={closeMobileMenu}
+            aria-label="My profile"
           >
 
             <UserAvatar
@@ -252,19 +256,60 @@ function MainLayout() {
       </header>
 
 
+      {/* Mobile navigation toggle */}
+
+      <button
+        type="button"
+        className={`mobile-menu-toggle ${
+          mobileMenuOpen ? "menu-open" : ""
+        }`}
+        onClick={() =>
+          setMobileMenuOpen((previous) => !previous)
+        }
+        aria-expanded={mobileMenuOpen}
+        aria-controls="workspace-sidebar"
+      >
+
+        <span className="mobile-menu-label">
+
+          {mobileMenuOpen
+            ? <X size={20} />
+            : <Menu size={20} />}
+
+          {mobileMenuOpen
+            ? "Close Menu"
+            : "Menu"}
+
+        </span>
+
+        <ChevronDown
+          size={18}
+          className="mobile-menu-chevron"
+          aria-hidden="true"
+        />
+
+      </button>
+
+
       <div className="app-layout">
 
-        <aside className="sidebar">
+        <aside
+          id="workspace-sidebar"
+          className={`sidebar ${
+            mobileMenuOpen ? "sidebar-open" : ""
+          }`}
+        >
 
           <div className="sidebar-section">
 
             <p className="sidebar-label">
-
               Workspace
-
             </p>
 
-            <nav className="navigation">
+            <nav
+              className="navigation"
+              aria-label="Workspace navigation"
+            >
 
               {mainNavigation.map((item) => {
 
@@ -279,6 +324,7 @@ function MainLayout() {
                     key={item.path}
                     to={item.path}
                     end={item.path === "/"}
+                    onClick={closeMobileMenu}
                     aria-label={
                       isNotificationLink
                         ? `Notifications, ${unreadCount} unread`
@@ -297,9 +343,7 @@ function MainLayout() {
                           className="sidebar-notification-count"
                           aria-hidden="true"
                         >
-
                           {notificationCount}
-
                         </span>
 
                     )}
@@ -318,12 +362,13 @@ function MainLayout() {
           <div className="sidebar-section">
 
             <p className="sidebar-label">
-
               Discover
-
             </p>
 
-            <nav className="navigation">
+            <nav
+              className="navigation"
+              aria-label="Discover categories"
+            >
 
               {discoverNavigation.map((item) => {
 
@@ -334,6 +379,7 @@ function MainLayout() {
                   <Link
                     key={item.category}
                     to={`/?category=${item.category}`}
+                    onClick={closeMobileMenu}
                   >
 
                     <Icon size={18} />
@@ -358,10 +404,8 @@ function MainLayout() {
             <h4>Your words matter.</h4>
 
             <p>
-
               Write freely. Share thoughtfully.
               Inspire someone today.
-
             </p>
 
           </div>
@@ -402,9 +446,7 @@ function MainLayout() {
                 style={{ margin: "18px auto 0" }}
                 onClick={reloadJournals}
               >
-
                 Try again
-
               </button>
 
             </div>
