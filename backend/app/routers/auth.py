@@ -1,4 +1,4 @@
-import os
+﻿from app.core.config import settings
 
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
@@ -63,16 +63,9 @@ REFRESH_COOKIE_NAME = "writeyourself_refresh"
 REFRESH_COOKIE_PATH = "/api/auth"
 
 
-COOKIE_SECURE = (
-    os.getenv("WRITEYOURSELF_LOCAL_DEVELOPMENT") != "1"
-)
+COOKIE_SECURE = settings.cookie_secure
 
-
-TRUSTED_ORIGINS = {
-    "http://localhost:5173",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000"
-}
+TRUSTED_ORIGINS = set(settings.allowed_origins)
 
 
 def verify_request_origin(request: Request):

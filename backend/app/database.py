@@ -1,31 +1,71 @@
-
 from sqlalchemy import create_engine, URL
+
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from app.core.config import settings
 
 
-# Construct database connection URL
+def build_database_url():
 
-DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg",
-    username=settings.DB_USER,
-    password=settings.DB_PASSWORD,
-    host=settings.DB_HOST,
-    port=settings.DB_PORT,
-    database=settings.DB_NAME
-)
+    # Managed cloud PostgreSQL
+
+    if settings.DATABASE_URL:
+
+        url = make_url(settings.DATABASE_URL)
+
+        if url.drivername not in {
+            "postgres",
+            "postgresql",
+            "postgresql+psycopg"
+        }:
+
+            raise ValueError(
+                "A PostgreSQL database URL is required."
+            )
+
+        url = url.set(
+            drivername="postgresql+psycopg"
+        )
+
+        if not settings.local_development:
+
+            url = url.update_query_dict({
+                "sslmode": "verify-full",
+                "sslrootcert": url.query.get(
+                    "sslrootcert",
+                    "system"
+                )
+            })
+
+        return url
+
+    # Existing local PostgreSQL database
+
+    return URL.create(
+        drivername="postgresql+psycopg",
+        username=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        host=settings.DB_HOST,
+        port=settings.DB_PORT,
+        database=settings.DB_NAME
+    )
 
 
-# Create database engine
+DATABASE_URL = build_database_url()
+
 
 engine = create_engine(
     DATABASE_URL,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    pool_size=5,
+    max_overflow=5,
+    pool_recycle=300,
+    connect_args={
+        "connect_timeout": 10
+    }
 )
 
-
-# Create database session factory
 
 SessionLocal = sessionmaker(
     bind=engine,
@@ -34,18 +74,18 @@ SessionLocal = sessionmaker(
 )
 
 
-# Base class for database models
-
 class Base(DeclarativeBase):
     pass
 
 
-# Database session dependency
-
 def get_db():
+
     db = SessionLocal()
 
     try:
+
         yield db
+
     finally:
+
         db.close()
