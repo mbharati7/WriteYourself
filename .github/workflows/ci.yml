@@ -1,0 +1,130 @@
+name: WriteYourself CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  backend-tests:
+
+    name: Backend Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    services:
+
+      postgres:
+
+        image: postgres:17-alpine
+
+        env:
+          POSTGRES_USER: writeyourself_app
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: writeyourself_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U writeyourself_app -d writeyourself_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+
+      WRITEYOURSELF_LOCAL_DEVELOPMENT: "1"
+
+      TRUSTED_ORIGINS: '["http://localhost:5173"]'
+
+      DATABASE_URL: ""
+
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_NAME: writeyourself_test
+      DB_USER: writeyourself_app
+      DB_PASSWORD: ci-test-password
+
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13.5"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Generate temporary test secret
+        run: |
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Apply database migrations
+        run: python -m alembic upgrade head
+
+      - name: Verify database schema
+        run: python -m alembic check
+
+      - name: Run backend tests
+        run: python -m pytest -v
+
+
+  frontend-checks:
+
+    name: Frontend Checks
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.19.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build frontend
+        env:
+          VITE_API_URL: "/"
+        run: npm run build
