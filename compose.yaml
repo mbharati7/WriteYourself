@@ -1,0 +1,74 @@
+name: writeyourself
+
+services:
+
+  db:
+    image: postgres:17-alpine
+
+    environment:
+      POSTGRES_DB: writeyourself
+      POSTGRES_USER: writeyourself_app
+      POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U writeyourself_app -d writeyourself"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  backend:
+    build:
+      context: ./backend
+
+    environment:
+      WRITEYOURSELF_LOCAL_DEVELOPMENT: "1"
+      TRUSTED_ORIGINS: '["http://localhost:8080","http://localhost:8001"]'
+
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: writeyourself
+      DB_USER: writeyourself_app
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD}
+
+      SECRET_KEY: ${DOCKER_SECRET_KEY:?Set DOCKER_SECRET_KEY}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    command: >
+      sh -c "python -m alembic upgrade head &&
+      exec python -m uvicorn app.main:app
+      --host 0.0.0.0 --port 8000"
+
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/').close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+
+  frontend:
+    build:
+      context: ./frontend
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+
+volumes:
+  postgres_data:
