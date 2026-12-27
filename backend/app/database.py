@@ -1,5 +1,6 @@
-from sqlalchemy import create_engine, URL
+import certifi
 
+from sqlalchemy import create_engine, URL
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
@@ -30,12 +31,17 @@ def build_database_url():
 
         if not settings.local_development:
 
+            root_certificate = url.query.get(
+                "sslrootcert"
+            )
+
+            if not root_certificate or root_certificate == "system":
+
+                root_certificate = certifi.where()
+
             url = url.update_query_dict({
                 "sslmode": "verify-full",
-                "sslrootcert": url.query.get(
-                    "sslrootcert",
-                    "system"
-                )
+                "sslrootcert": root_certificate
             })
 
         return url
