@@ -1,4 +1,4 @@
-name: WriteYourself CI
+﻿name: WriteYourself CI
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
 
     name: Backend Tests
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     timeout-minutes: 15
 
@@ -98,7 +98,7 @@ jobs:
 
     name: Frontend Checks
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     timeout-minutes: 10
 
